@@ -10,6 +10,9 @@ import requests
 
 FILE_VERSION_REGEX = re.compile(r"(\d+\.\d+\.\d+)")  # => 1.2.3
 
+ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_USERNAME = "JENKINS_READONLY_USERNAME"
+ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_TOKEN = "JENKINS_READONLY_TOKEN"
+
 printf = functools.partial(print, flush=True)
 
 
@@ -29,6 +32,18 @@ def get_version_number_from_file_name(filename: str) -> str:
         raise Exception(f"The file provided {filename} does not have a version number.")
 
 
+def get_download_credentials() -> tuple[str, str]:
+    username = os.environ.get(ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_USERNAME)
+    token = os.environ.get(ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_TOKEN)
+    if not username or not token:
+        raise Exception(
+            f"The environment variables {ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_USERNAME} and {ENVIRONMENT_VARIABLE_NAME_DOWNLOAD_TOKEN} "
+            "must both be set to download from Jenkins."
+        )
+
+    return username, token
+
+
 def download_zip_and_return_file_path(url: str, filename: str, target_directory: str) -> str:
     if not os.path.isdir(target_directory):
         os.mkdir(target_directory)
@@ -36,7 +51,7 @@ def download_zip_and_return_file_path(url: str, filename: str, target_directory:
 
     zip_file_path = os.path.join(target_directory, filename)
 
-    request = requests.get(url, stream=True)
+    request = requests.get(url, stream=True, auth=get_download_credentials())
     if not request.ok:
         raise Exception(f"Could not download {url}. Code {request.status_code}. \nText: \n{request.text}")
 

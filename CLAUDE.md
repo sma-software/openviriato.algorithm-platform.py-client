@@ -46,6 +46,7 @@ Line length is defined in `jenkins/release_build_classes.py` as `FORMATTING_LINE
 | `jenkins/release_build_requirements.txt` | Jenkins build environment |
 | `jenkins/release_build_classes.py` | `wheel~=…` inside `COMMAND_INSTALL_WHEEL_PACKAGE_FOR_PYTHON_ENVIRONMENT_RELEASE_PACKING` |
 | `../algorithmplatform.pyclient.endtoendtesttool/end_to_end_tests_tool/end_to_end_test_tool_requirements.txt` | end-to-end test tool |
+| `../algorithmplatform.pyclient.endtoendtesttool/end_to_end_tests_tool/end_to_end_test_tool_unit_tests_requirements.txt` | unit tests of the end-to-end test tool |
 
 Procedure:
 

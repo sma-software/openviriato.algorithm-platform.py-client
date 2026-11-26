@@ -35,6 +35,26 @@ Black with line length 160:
 
 Line length is defined in `jenkins/release_build_classes.py` as `FORMATTING_LINE_LENGTH = 160`.
 
+## Updating dependencies
+
+"Update the dependencies" always means **every pin in the whole workspace**, both repos, without asking first:
+
+| File | What it pins |
+| --- | --- |
+| `py_client/py_client_requirements.txt` | runtime dependencies of the client |
+| `py_client/py_client_unit_tests_requirements.txt` | test and formatting dependencies |
+| `jenkins/release_build_requirements.txt` | Jenkins build environment |
+| `jenkins/release_build_classes.py` | `wheel~=…` inside `COMMAND_INSTALL_WHEEL_PACKAGE_FOR_PYTHON_ENVIRONMENT_RELEASE_PACKING` |
+| `../algorithmplatform.pyclient.endtoendtesttool/end_to_end_tests_tool/end_to_end_test_tool_requirements.txt` | end-to-end test tool |
+
+Procedure:
+
+1. Read the latest release of each package from PyPI: `curl -s https://pypi.org/pypi/<package>/json`
+2. Raise every pin that is behind to that version, keeping the `~=` form and the files' missing trailing newline; leave packages that are already current untouched.
+3. Install the new pins into `C:/Workspace/PyClient/.venv`.
+4. Verify: the black check (`-m black py_client --check --line-length 160`), the unit tests covering the bumped libraries, and — whenever `setuptools` or `wheel` moved — a real wheel build through `jenkins/packaging/create_release_package.py` in a throwaway venv, deleting the `build/` and `*.egg-info/` directories it leaves behind.
+5. Commit in each repo separately with the same issue key and the message `VPLAT-xxxxx: Upgraded requirements.`
+
 ---
 
 ## Routing edge class hierarchy

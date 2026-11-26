@@ -1,5 +1,5 @@
-black~=26.5.1
+black~=26.10.1
 html-testRunner~=1.2.1
 parameterized~=0.9.0
-responses~=0.26.1
-setuptools~=82.0.1
+responses~=0.26.3
+setuptools~=84.2.1

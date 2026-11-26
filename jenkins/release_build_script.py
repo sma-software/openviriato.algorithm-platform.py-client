@@ -49,15 +49,44 @@ def execute_stage_unit_test_py_client(release_build_arguments: ReleaseBuildArgum
     if process_result_end_to_end_tests.returncode != 0:
         raise Exception(f"Executing Unittests threw an Error. See above.")
 
+    _verify_unit_test_report(absolute_file_path_unit_test_report=ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT)
+
+
+def execute_stage_unit_test_end_to_end_test_tool(release_build_arguments: ReleaseBuildArguments) -> None:
+    if not os.path.exists(ReleaseBuildConstants.ABSOLUTE_PATH_END_TO_END_TESTS_TOOL_ROOT_DIRECTORY):
+        raise Exception(
+            f"Folder {ReleaseBuildConstants.ABSOLUTE_PATH_END_TO_END_TESTS_TOOL_ROOT_DIRECTORY} does not exist but was expected to. "
+            f"Did you check out the end-to-end test tool?"
+        )
+
+    printf("Start unit tests of the end_to_end_tests_tool. The following output is from the end_to_end_tests_tool:")
+    process_result_unit_tests = subprocess.run(
+        [
+            ReleaseBuildConstants.ABSOLUTE_PATH_TO_EXECUTABLE_UNIT_TESTS_END_TO_END_TEST_TOOL,
+            str(release_build_arguments.update_pip).lower(),
+            ReleaseBuildConstants.ABSOLUTE_PATH_PY_CLIENT_ROOT_DIRECTORY,
+            ReleaseBuildConstants.ABSOLUTE_PATH_OUTPUT_DIRECTORY,
+            ReleaseBuildConstants.FILE_NAME_UNIT_TEST_REPORT_END_TO_END_TEST_TOOL,
+            str(ReleaseBuildConstants.FORMATTING_LINE_LENGTH),
+        ],
+        cwd=ReleaseBuildConstants.ABSOLUTE_PATH_END_TO_END_TESTS_TOOL_ROOT_DIRECTORY,
+    )
+    if process_result_unit_tests.returncode != 0:
+        raise Exception(f"Executing Unittests threw an Error. See above.")
+
+    _verify_unit_test_report(absolute_file_path_unit_test_report=ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT_END_TO_END_TEST_TOOL)
+
+
+def _verify_unit_test_report(absolute_file_path_unit_test_report: str) -> None:
     printf("Step: checking success")
-    if not os.path.isfile(ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT):
-        raise Exception(f"Unit test result: expected file does NOT exist: {ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT}")
+    if not os.path.isfile(absolute_file_path_unit_test_report):
+        raise Exception(f"Unit test result: expected file does NOT exist: {absolute_file_path_unit_test_report}")
 
     printf("Step: scanning for erroneous or failed tests")
-    if is_string_in_file_content("Fail</span>", ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT):
-        raise Exception(f"Unit test result: Found failed unit test in: {ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT}")
-    if is_string_in_file_content("Error</span>", ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT):
-        raise Exception(f"Unit test result: Found erroneous unit test in: {ReleaseBuildConstants.ABSOLUTE_FILE_PATH_UNITTEST_RESULT}")
+    if is_string_in_file_content("Fail</span>", absolute_file_path_unit_test_report):
+        raise Exception(f"Unit test result: Found failed unit test in: {absolute_file_path_unit_test_report}")
+    if is_string_in_file_content("Error</span>", absolute_file_path_unit_test_report):
+        raise Exception(f"Unit test result: Found erroneous unit test in: {absolute_file_path_unit_test_report}")
     printf("Unit test result: All Unit tests passed.")
 
 
@@ -222,6 +251,8 @@ def main():
             execute_stage_create_whl_package(release_build_arguments=release_build_arguments)
         case JobStage.unit_test_py_client:
             execute_stage_unit_test_py_client(release_build_arguments=release_build_arguments)
+        case JobStage.unit_test_end_to_end_test_tool:
+            execute_stage_unit_test_end_to_end_test_tool(release_build_arguments=release_build_arguments)
         case _:
             raise NotImplementedError(f"The step {release_build_arguments.job_stage} is not implemented.")
 

@@ -10,6 +10,7 @@ class JobStage(Enum):
     check_out_and_aggregate_data_for_end_to_end_test = "CHECK-OUT-AND-AGGREGATE-DATA-FOR-END-TO-END-TEST"
     create_whl_package = "CREATE-WHL-PACKAGE"
     unit_test_py_client = "UNIT-TEST-PY-CLIENT"
+    unit_test_end_to_end_test_tool = "UNIT-TEST-END-TO-END-TEST-TOOL"
 
     def __str__(self):
         return self.value
@@ -61,6 +62,14 @@ class ReleaseBuildConstants:
     COMMAND_EXECUTE_UNIT_TESTS = f"{ABSOLUTE_PATH_TO_PYTHON_EXE_TESTING_PYTHON_ENVIRONMENT} {os.path.join('jenkins', 'run_all_unittests_and_generate_html_report.py')} . {ABSOLUTE_PATH_OUTPUT_DIRECTORY} {FILE_NAME_UNIT_TEST_REPORT}"
     FORMATTING_LINE_LENGTH = 160
     COMMAND_EXECUTE_FORMATTING_VERIFICATION_BLACK = f"{ABSOLUTE_PATH_TO_PYTHON_EXE_TESTING_PYTHON_ENVIRONMENT} -m black {os.path.join(ABSOLUTE_PATH_PY_CLIENT_ROOT_DIRECTORY, 'py_client')} --check --diff --line-length {FORMATTING_LINE_LENGTH}"
+
+    FILE_NAME_UNIT_TEST_REPORT_END_TO_END_TEST_TOOL = "test_results_end_to_end_test_tool"
+    ABSOLUTE_FILE_PATH_UNITTEST_RESULT_END_TO_END_TEST_TOOL = os.path.join(
+        ABSOLUTE_PATH_OUTPUT_DIRECTORY, f"{FILE_NAME_UNIT_TEST_REPORT_END_TO_END_TEST_TOOL}.html"
+    )
+    ABSOLUTE_PATH_TO_EXECUTABLE_UNIT_TESTS_END_TO_END_TEST_TOOL = os.path.join(
+        ABSOLUTE_PATH_END_TO_END_TESTS_TOOL_ROOT_DIRECTORY, "jenkins", "run_unit_tests.bat"
+    )
 
     FILE_NAME_END_TO_END_TEST_TOOL_REPORT = "end_to_end_test_results.txt"
     PATH_CALL_FILES_DIRECTORY_FROM_VIRIATO_ROOT = os.path.join("data", "AlgorithmPlatformService.RestSamples", "calls")
@@ -324,6 +333,7 @@ class ArgumentParserFactory:
             dest="STAGE", title="STAGE", metavar=[e.value for e in JobStage], required=True, help="Help: [STAGE-NAME] -h"
         )
         subparsers.add_parser("UNIT-TEST-PY-CLIENT")
+        subparsers.add_parser("UNIT-TEST-END-TO-END-TEST-TOOL")
 
         whl_package_parser = subparsers.add_parser("CREATE-WHL-PACKAGE")
         ArgumentParserFactory._add_arguments_algorithm_platform_release_target_version_and_build_number_to_parser(whl_package_parser)

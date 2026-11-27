@@ -99,6 +99,18 @@ class TableAlgorithmTrainCell(_TableCell):
         return self.__train_id
 
 
+class TableAlgorithmTrainNumberCell(_TableCell):
+    __train_id: Optional[int]
+
+    def __init__(self, column_key: str, train_id: Optional[int]):
+        super().__init__(column_key)
+        self.__train_id = train_id
+
+    @property
+    def train_id(self) -> Optional[int]:
+        return self.__train_id
+
+
 @unique
 class TableCellDataType(Enum):
     algorithm_node = "algorithmNode"

@@ -12,6 +12,7 @@ from py_client.aidm.aidm_table_cell_classes import (
     TableLocalDateTimeCell,
     TableAlgorithmNodeCell,
     TableAlgorithmTrainCell,
+    TableAlgorithmTrainNumberCell,
 )
 from py_client.algorithm_interface import algorithm_interface_factory
 from py_client.algorithm_interface_test.test_helper.SessionMockTestBase import get_api_url, SessionMockTestBase
@@ -39,7 +40,8 @@ class TestAddRowsToTable(unittest.TestCase):
         cell_3 = TableLocalDateTimeCell("keyOfColumn3", datetime(year=2003, month=5, day=21, hour=18, minute=4, second=59))
         cell_6 = TableAlgorithmTrainCell("keyOfColumn6", AlgorithmTrain(id=0, debug_string="dummy_train", train_path_nodes=[], code="test_train").id)
         cell_7 = TableDoubleCell("keyOfColumn7", 1.5)
-        table_row = TableRow([cell_1, cell_2, cell_3, cell_4, cell_5, cell_6, cell_7])
+        cell_8 = TableAlgorithmTrainNumberCell("keyOfColumn8", AlgorithmTrain(id=0, debug_string="dummy_train", train_path_nodes=[], code="test_train").id)
+        table_row = TableRow([cell_1, cell_2, cell_3, cell_4, cell_5, cell_6, cell_7, cell_8])
 
         self.interface_to_viriato.add_rows_to_table(table_id, [table_row])
 
@@ -52,7 +54,7 @@ class TestAddRowsToTable(unittest.TestCase):
         self.assertIsInstance(session_obj.last_body[0], dict)
         self.assertEqual(session_obj.last_body[0].keys(), {"row"})
         self.assertIsInstance(session_obj.last_body[0]["row"], list)
-        self.assertEqual(len(session_obj.last_body[0]["row"]), 7)
+        self.assertEqual(len(session_obj.last_body[0]["row"]), 8)
 
         self.assertIsInstance(session_obj.last_body[0]["row"][0], dict)
         self.assertEqual(session_obj.last_body[0]["row"][0]["columnKey"], "keyOfColumn1")
@@ -82,6 +84,10 @@ class TestAddRowsToTable(unittest.TestCase):
         self.assertEqual(session_obj.last_body[0]["row"][6]["columnKey"], "keyOfColumn7")
         self.assertEqual(session_obj.last_body[0]["row"][6]["value"], 1.5)
 
+        self.assertIsInstance(session_obj.last_body[0]["row"][7], dict)
+        self.assertEqual(session_obj.last_body[0]["row"][7]["columnKey"], "keyOfColumn8")
+        self.assertEqual(session_obj.last_body[0]["row"][7]["trainId"], 0)
+
     @mock.patch("requests.Session", side_effect=AddRowsToTableTestSessionMock)
     def test_add_rows_to_table_one_row_response(self, _):
         table_id = 11041
@@ -92,7 +98,8 @@ class TestAddRowsToTable(unittest.TestCase):
         cell_3 = TableLocalDateTimeCell("keyOfColumn3", datetime(year=2003, month=5, day=21, hour=18, minute=4, second=59))
         cell_6 = TableAlgorithmTrainCell("keyOfColumn6", AlgorithmTrain(id=0, debug_string="dummy_train", train_path_nodes=[], code="dummy_train").id)
         cell_7 = TableDoubleCell("keyOfColumn7", 1.5)
-        table_row = TableRow([cell_1, cell_2, cell_3, cell_4, cell_5, cell_6, cell_7])
+        cell_8 = TableAlgorithmTrainNumberCell("keyOfColumn8", AlgorithmTrain(id=0, debug_string="dummy_train", train_path_nodes=[], code="test_train").id)
+        table_row = TableRow([cell_1, cell_2, cell_3, cell_4, cell_5, cell_6, cell_7, cell_8])
 
         none_response = self.interface_to_viriato.add_rows_to_table(table_id, [table_row])
 

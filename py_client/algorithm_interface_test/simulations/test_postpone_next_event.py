@@ -7,7 +7,7 @@ from py_client.aidm import AlgorithmDispatcherConnectionDelayReason
 from py_client.aidm.aidm_train_simulation_classes import (
     AlgorithmTrainSimulationEvent,
     AlgorithmTrainSimulationEventType,
-    AlgorithmTrainSimulationRealizationForecast,
+    AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
     AlgorithmDispatcherOtherDelayReason,
 )
 import py_client.algorithm_interface_test.test_helper.SessionMockFactory as SessionMockFactory
@@ -36,7 +36,8 @@ class TestPostponeNextEvent(unittest.TestCase):
                 '        "algorithmTrainId": 1303, \n'
                 '        "algorithmTrainPathNodeId": 1301, \n'
                 '        "algorithmTrainPathNodeSequenceNumber": 1 \n'
-                "    } \n"
+                "    }, \n"
+                '    "eventsDelayedBySimulation": [] \n'
                 "}"
             )
 
@@ -77,7 +78,7 @@ class TestPostponeNextEvent(unittest.TestCase):
         reason = AlgorithmDispatcherConnectionDelayReason(causing_train_path_node_id=17)
         response = self.interface_to_viriato.postpone_next_train_simulation_event(additional_delay, reason)
 
-        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecast)
+        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
         self.assertIsInstance(response.next_realizable_event, AlgorithmTrainSimulationEvent)
         self.assertEqual(response.next_realizable_event.id, 2000002)
         self.assertEqual(response.next_realizable_event.type, AlgorithmTrainSimulationEventType.passing)

@@ -51,6 +51,7 @@ from py_client.aidm import (
     UserOutputSettings,
     ResetSummary,
     AlgorithmTrainSimulationCreationArguments,
+    AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
 )
 from py_client.aidm.aidm_conflict import AlgorithmConflict
 from py_client.aidm.aidm_link_classes import _AlgorithmLink
@@ -679,10 +680,10 @@ class AlgorithmInterface:
         response_dict = self.__communication_layer.do_get_request_without_body(url_to_resource)
         return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
 
-    def realize_next_train_simulation_event(self) -> AlgorithmTrainSimulationRealizationForecast:
+    def realize_next_train_simulation_event(self) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:realize"
         response_dict = self.__communication_layer.do_post_request(url_to_resource)
-        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
     def calculate_running_time_penalties_on_train(self, train_id: int) -> List[RunningTimePenaltyOnTrainPath]:
         url_to_resource = "services/trains/{0}:calculate-running-time-penalties".format(train_id)
@@ -722,18 +723,18 @@ class AlgorithmInterface:
 
     def postpone_next_train_simulation_event(
         self, additional_delay: timedelta, reason: _AlgorithmDispatcherDelayReason
-    ) -> AlgorithmTrainSimulationRealizationForecast:
+    ) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:postpone"
         converted_additional_delay = to_json_converter.convert_any_object(additional_delay)
         converted_reason = to_json_converter.convert_any_object(reason)
         post_request_body = dict(additionalDelay=converted_additional_delay, reason=converted_reason)
         response = self.__communication_layer.do_post_request(url_to_resource, post_request_body)
-        return JsonToAidmConverter().process_json_to_aidm(response, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
-    def replace_next_train_simulation_event_by_stop(self) -> AlgorithmTrainSimulationRealizationForecast:
+    def replace_next_train_simulation_event_by_stop(self) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:replace-by-stop"
         response = self.__communication_layer.do_post_request(url_to_resource)
-        return JsonToAidmConverter().process_json_to_aidm(response, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
     def calculate_maximum_headway_time(self) -> timedelta:
         url_to_resource = "section-tracks/headway-times:calculate-maximum"
@@ -767,26 +768,28 @@ class AlgorithmInterface:
         response_dict = self.__communication_layer.do_post_request(url_to_resource, request_body)
         return JsonToAidmConverter().process_json_to_aidm(response_dict, str)
 
-    def update_node_track_of_next_event(self, node_track_id: int) -> AlgorithmTrainSimulationRealizationForecast:
+    def update_node_track_of_next_event(self, node_track_id: int) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:update-node-track"
         put_request_body = dict(nodeTrackId=node_track_id)
         response_dict = self.__communication_layer.do_put_request(url_to_resource, request_body=put_request_body)
-        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
-    def update_node_track_of_future_event(self, event_id: int, node_track_id: int) -> AlgorithmTrainSimulationRealizationForecast:
+    def update_node_track_of_future_event(self, event_id: int, node_track_id: int) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/{0}:update-node-track".format(event_id)
         put_request_body = dict(nodeTrackId=node_track_id)
         response_dict = self.__communication_layer.do_put_request(url_to_resource, request_body=put_request_body)
-        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
-    def update_section_track_of_next_event(self, section_track_id: int) -> AlgorithmTrainSimulationRealizationForecast:
+    def update_section_track_of_next_event(self, section_track_id: int) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:update-section-track"
         put_request_body = dict(sectionTrackId=section_track_id)
         response_dict = self.__communication_layer.do_put_request(url_to_resource, request_body=put_request_body)
-        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
-    def update_section_track_of_future_event(self, event_id: int, section_track_id: int) -> AlgorithmTrainSimulationRealizationForecast:
+    def update_section_track_of_future_event(
+        self, event_id: int, section_track_id: int
+    ) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/{0}:update-section-track".format(event_id)
         put_request_body = dict(sectionTrackId=section_track_id)
         response_dict = self.__communication_layer.do_put_request(url_to_resource, request_body=put_request_body)
-        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecast)
+        return JsonToAidmConverter().process_json_to_aidm(response_dict, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)

@@ -4,8 +4,10 @@ from unittest import mock
 
 from py_client.aidm.aidm_train_simulation_classes import (
     AlgorithmTrainSimulationEventType,
-    AlgorithmTrainSimulationRealizationForecast,
+    AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
     AlgorithmTrainSimulationEvent,
+    AlgorithmTrainSimulationEventDelayedBySimulation,
+    AlgorithmTrainSimulationEventDelayedBySimulationDelayReason,
 )
 import py_client.algorithm_interface_test.test_helper.SessionMockFactory as SessionMockFactory
 from py_client.algorithm_interface import algorithm_interface_factory
@@ -33,7 +35,10 @@ class TestReplaceNextTrainSimulationEventByStop(unittest.TestCase):
                 '       "algorithmTrainId": 1303, \n'
                 '       "algorithmTrainPathNodeId": 1301, \n'
                 '       "algorithmTrainPathNodeSequenceNumber": 0 \n'
-                "    } \n"
+                "    }, \n"
+                '    "eventsDelayedBySimulation": [ \n'
+                '        { "eventId": 2000006, "addedForecastDelay": "PT30S", "delayReason": "brakingDelay", "conflictType": null, "originalEventId": 2000002 } \n'
+                "    ] \n"
                 "}"
             )
 
@@ -58,7 +63,7 @@ class TestReplaceNextTrainSimulationEventByStop(unittest.TestCase):
     def test_replace_next_train_simulation_event_by_stop_response(self, mocked_post_obj):
         response = self.interface_to_viriato.replace_next_train_simulation_event_by_stop()
 
-        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecast)
+        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
         self.assertIsInstance(response.next_realizable_event, AlgorithmTrainSimulationEvent)
         self.assertEqual(response.next_realizable_event.id, 2000006)
         self.assertIsInstance(response.next_realizable_event.type, AlgorithmTrainSimulationEventType)
@@ -72,6 +77,19 @@ class TestReplaceNextTrainSimulationEventByStop(unittest.TestCase):
         self.assertEqual(response.next_realizable_event.node_id, 282)
         self.assertEqual(response.next_realizable_event.algorithm_train_id, 1303)
         self.assertEqual(response.next_realizable_event.algorithm_train_path_node_id, 1301)
+
+    @mock.patch("requests.Session", side_effect=ReplaceNextTrainSimulationEventByStopMockSession)
+    def test_replace_next_train_simulation_event_by_stop_events_delayed_by_simulation(self, mocked_post_obj):
+        response = self.interface_to_viriato.replace_next_train_simulation_event_by_stop()
+
+        self.assertEqual(len(response.events_delayed_by_simulation), 1)
+        delayed_event = response.events_delayed_by_simulation[0]
+        self.assertIsInstance(delayed_event, AlgorithmTrainSimulationEventDelayedBySimulation)
+        self.assertEqual(delayed_event.event_id, 2000006)
+        self.assertEqual(delayed_event.added_forecast_delay, timedelta(seconds=30))
+        self.assertEqual(delayed_event.delay_reason, AlgorithmTrainSimulationEventDelayedBySimulationDelayReason.braking_delay)
+        self.assertIsNone(delayed_event.conflict_type)
+        self.assertEqual(delayed_event.original_event_id, 2000002)
 
     @mock.patch("requests.Session", side_effect=ReplaceNextTrainSimulationEventByStopMockSession)
     def tearDown(self, mocked_get_obj) -> None:

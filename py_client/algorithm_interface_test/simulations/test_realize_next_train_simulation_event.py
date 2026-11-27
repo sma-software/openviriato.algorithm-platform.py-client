@@ -6,8 +6,11 @@ from py_client.algorithm_interface.algorithm_interface import AlgorithmInterface
 from py_client.aidm.aidm_train_simulation_classes import (
     AlgorithmTrainSimulationEventType,
     AlgorithmTrainSimulationEvent,
-    AlgorithmTrainSimulationRealizationForecast,
+    AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
+    AlgorithmTrainSimulationEventDelayedBySimulation,
+    AlgorithmTrainSimulationEventDelayedBySimulationDelayReason,
 )
+from py_client.aidm.aidm_conflict import ConflictType
 import py_client.algorithm_interface_test.test_helper.SessionMockFactory as SessionMockFactory
 from py_client.algorithm_interface import algorithm_interface_factory
 from py_client.algorithm_interface_test.test_helper.SessionMockTestBase import get_api_url, SessionMockTestBase
@@ -34,7 +37,10 @@ class TestPostRealizeNextTrainSimulationEvent(unittest.TestCase):
                 '       "algorithmTrainId": 1303, \n'
                 '       "algorithmTrainPathNodeId": 1301, \n'
                 '       "algorithmTrainPathNodeSequenceNumber": 0 \n'
-                "    } \n "
+                "    }, \n "
+                '    "eventsDelayedBySimulation": [ \n'
+                '        { "eventId": 2000005, "addedForecastDelay": "PT3M54S", "delayReason": "conflict", "conflictType": "sameStationTrackSeparationTime", "originalEventId": null } \n'
+                "    ] \n"
                 " } "
             )
 
@@ -60,7 +66,7 @@ class TestPostRealizeNextTrainSimulationEvent(unittest.TestCase):
     def test_get_train_simulation_trains_response(self, mocked_get_obj):
         response = self.interface_to_viriato.realize_next_train_simulation_event()
 
-        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecast)
+        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
 
         self.assertIsInstance(response.next_realizable_event, AlgorithmTrainSimulationEvent)
 
@@ -71,6 +77,19 @@ class TestPostRealizeNextTrainSimulationEvent(unittest.TestCase):
         self.assertEqual(response.next_realizable_event.forecast_delay, timedelta(seconds=12))
         self.assertEqual(response.next_realizable_event.node_id, 282)
         self.assertEqual(response.next_realizable_event.algorithm_train_path_node_id, 1301)
+
+    @mock.patch("requests.Session", side_effect=PostRealizeNextTrainSimulationEventMockSession)
+    def test_realize_next_train_simulation_event_events_delayed_by_simulation(self, mocked_get_obj):
+        response = self.interface_to_viriato.realize_next_train_simulation_event()
+
+        self.assertEqual(len(response.events_delayed_by_simulation), 1)
+        delayed_event = response.events_delayed_by_simulation[0]
+        self.assertIsInstance(delayed_event, AlgorithmTrainSimulationEventDelayedBySimulation)
+        self.assertEqual(delayed_event.event_id, 2000005)
+        self.assertEqual(delayed_event.added_forecast_delay, timedelta(minutes=3, seconds=54))
+        self.assertEqual(delayed_event.delay_reason, AlgorithmTrainSimulationEventDelayedBySimulationDelayReason.conflict)
+        self.assertEqual(delayed_event.conflict_type, ConflictType.SameStationTrackSeparationTime)
+        self.assertIsNone(delayed_event.original_event_id)
 
     @mock.patch("requests.Session", side_effect=PostRealizeNextTrainSimulationEventMockSession)
     def tearDown(self, mocked_get_obj) -> None:

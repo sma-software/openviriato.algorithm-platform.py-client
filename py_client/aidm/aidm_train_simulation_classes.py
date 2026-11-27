@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from py_client.aidm import TimeWindow
 from py_client.aidm.aidm_base_classes import _HasID
+from py_client.aidm.aidm_conflict import ConflictType
 
 
 @unique
@@ -231,3 +232,72 @@ class AlgorithmTrainSimulationCreationArguments:
     @property
     def deactivate_deadlock_prevention(self) -> bool:
         return self.__deactivate_deadlock_prevention
+
+
+@unique
+class AlgorithmTrainSimulationEventDelayedBySimulationDelayReason(Enum):
+    conflict = "conflict"
+    braking_delay = "brakingDelay"
+    min_stop_time = "minStopTime"
+    acceleration_delay = "accelerationDelay"
+    await_arrival_link = "awaitArrivalLink"
+    deadlock = "deadlock"
+    primary_delay = "primaryDelay"
+
+
+class AlgorithmTrainSimulationEventDelayedBySimulation:
+    __event_id: int
+    __added_forecast_delay: timedelta
+    __delay_reason: AlgorithmTrainSimulationEventDelayedBySimulationDelayReason
+    __conflict_type: Optional[ConflictType]
+    __original_event_id: Optional[int]
+
+    def __init__(
+        self,
+        event_id: int,
+        added_forecast_delay: timedelta,
+        delay_reason: AlgorithmTrainSimulationEventDelayedBySimulationDelayReason,
+        conflict_type: Optional[ConflictType],
+        original_event_id: Optional[int],
+    ):
+        self.__event_id = event_id
+        self.__added_forecast_delay = added_forecast_delay
+        self.__delay_reason = delay_reason
+        self.__conflict_type = conflict_type
+        self.__original_event_id = original_event_id
+
+    @property
+    def event_id(self) -> int:
+        return self.__event_id
+
+    @property
+    def added_forecast_delay(self) -> timedelta:
+        return self.__added_forecast_delay
+
+    @property
+    def delay_reason(self) -> AlgorithmTrainSimulationEventDelayedBySimulationDelayReason:
+        return self.__delay_reason
+
+    @property
+    def conflict_type(self) -> Optional[ConflictType]:
+        return self.__conflict_type
+
+    @property
+    def original_event_id(self) -> Optional[int]:
+        return self.__original_event_id
+
+
+class AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation(AlgorithmTrainSimulationRealizationForecast):
+    __events_delayed_by_simulation: List[AlgorithmTrainSimulationEventDelayedBySimulation]
+
+    def __init__(
+        self,
+        next_realizable_event: AlgorithmTrainSimulationEvent,
+        events_delayed_by_simulation: List[AlgorithmTrainSimulationEventDelayedBySimulation],
+    ):
+        AlgorithmTrainSimulationRealizationForecast.__init__(self, next_realizable_event)
+        self.__events_delayed_by_simulation = events_delayed_by_simulation
+
+    @property
+    def events_delayed_by_simulation(self) -> List[AlgorithmTrainSimulationEventDelayedBySimulation]:
+        return self.__events_delayed_by_simulation

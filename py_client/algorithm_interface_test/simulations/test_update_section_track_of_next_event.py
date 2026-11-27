@@ -5,7 +5,7 @@ from unittest import mock
 import py_client.algorithm_interface_test.test_helper.SessionMockFactory as SessionMockFactory
 from py_client.aidm.aidm_train_simulation_classes import (
     AlgorithmTrainSimulationEventType,
-    AlgorithmTrainSimulationRealizationForecast,
+    AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
     AlgorithmTrainSimulationEvent,
 )
 from py_client.algorithm_interface import algorithm_interface_factory
@@ -33,7 +33,8 @@ class TestUpdateSectionTrackOfNextEvent(unittest.TestCase):
                 '       "algorithmTrainId": 1303, \n'
                 '       "algorithmTrainPathNodeId": 1301, \n'
                 '       "algorithmTrainPathNodeSequenceNumber": 0 \n'
-                "    } \n"
+                "    }, \n"
+                '    "eventsDelayedBySimulation": [] \n'
                 "}"
             )
 
@@ -58,7 +59,7 @@ class TestUpdateSectionTrackOfNextEvent(unittest.TestCase):
     def test_update_section_track_of_next_event_response(self, mocked_put_obj):
         response = self.interface_to_viriato.update_section_track_of_next_event(204)
 
-        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecast)
+        self.assertIsInstance(response, AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation)
         self.assertIsInstance(response.next_realizable_event, AlgorithmTrainSimulationEvent)
         self.assertEqual(response.next_realizable_event.id, 2000006)
         self.assertIsInstance(response.next_realizable_event.type, AlgorithmTrainSimulationEventType)

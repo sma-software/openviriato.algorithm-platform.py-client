@@ -251,6 +251,7 @@ MoD was ported on that day.
   dimension (`_AlgorithmPossessionConflict`, `AlgorithmNodeTrackClosureConflict`,
   `AlgorithmSectionTrackClosureConflict`, `AlgorithmNodeTrackConflict`) and the two instantiable
   `_AlgorithmOneTrain*ClosureConflict` classes registered in `ConflictTypeMappingLookup`.
+- **Running time calculation** (ported) — `CalculateRunningTimes` takes an `IImmutableList<long> trainIDs`, not a single ID: `calculate_running_times(train_ids)` is a `GET` on `services/trains:calculate-running-times` with the body `{"trainIds": [...]}`, and `RunningTimeCalculationResult.update_times_trains` is a list. Found on 2026-11-27 while adapting the end to end test tool, after the rest of this delta had been ported.
 - **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
   `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
   `datetime`.

@@ -4,6 +4,7 @@ from enum import unique, Enum
 
 from py_client.aidm import AlgorithmTrainPathNodeReference
 from py_client.aidm.aidm_time_window_classes import TimeWindow
+from py_client.aidm.aidm_track_closure_classes import AlgorithmNodeTrackClosure, AlgorithmSectionTrackClosure
 
 
 @unique
@@ -28,6 +29,8 @@ class ConflictType(Enum):
     PlatformLength = "platformLength"
     LevelTrackCrossingTime = "levelTrackCrossingTime"
     ForbiddenStationTrack = "forbiddenStationTrack"
+    NodeTrackClosure = "nodeTrackClosure"
+    SectionTrackClosure = "sectionTrackClosure"
 
 
 @unique
@@ -90,6 +93,51 @@ class AlgorithmNodeConflict(_AlgorithmInfrastructureConflict):
     @property
     def node_id(self) -> int:
         return self.__node_id
+
+
+class _AlgorithmPossessionConflict(_AlgorithmConflict):
+    # **kwargs is needed because operator ** cannot deal with double interheritance otherwise (as needed by json2Aidm conversion)
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+
+class AlgorithmNodeTrackConflict(AlgorithmNodeConflict):
+    __node_track_id: int
+
+    # **kwargs is needed because operator ** cannot deal with double interheritance otherwise (as needed by json2Aidm conversion)
+    def __init__(self, node_track_id: int, **kwargs):
+        super().__init__(**kwargs)
+        self.__node_track_id = node_track_id
+
+    @property
+    def node_track_id(self) -> int:
+        return self.__node_track_id
+
+
+class AlgorithmNodeTrackClosureConflict(_AlgorithmPossessionConflict, AlgorithmNodeTrackConflict):
+    __node_track_closure: AlgorithmNodeTrackClosure
+
+    # **kwargs is needed because operator ** cannot deal with double interheritance otherwise (as needed by json2Aidm conversion)
+    def __init__(self, node_track_closure: AlgorithmNodeTrackClosure, **kwargs):
+        super().__init__(**kwargs)
+        self.__node_track_closure = node_track_closure
+
+    @property
+    def node_track_closure(self) -> AlgorithmNodeTrackClosure:
+        return self.__node_track_closure
+
+
+class AlgorithmSectionTrackClosureConflict(_AlgorithmPossessionConflict, AlgorithmSectionTrackConflict):
+    __section_track_closure: AlgorithmSectionTrackClosure
+
+    # **kwargs is needed because operator ** cannot deal with double interheritance otherwise (as needed by json2Aidm conversion)
+    def __init__(self, section_track_closure: AlgorithmSectionTrackClosure, **kwargs):
+        super().__init__(**kwargs)
+        self.__section_track_closure = section_track_closure
+
+    @property
+    def section_track_closure(self) -> AlgorithmSectionTrackClosure:
+        return self.__section_track_closure
 
 
 class AlgorithmTwoTrainsConflict(_AlgorithmTrainConflict):
@@ -217,8 +265,52 @@ class _AlgorithmMultipleTrainsNodeConflict(AlgorithmMultipleTrainsConflict, Algo
         super().__init__(conflict_type=conflict_type, time_window=time_window, affected_train_path_nodes=affected_train_path_nodes, node_id=node_id)
 
 
+class _AlgorithmOneTrainNodeTrackClosureConflict(AlgorithmOneTrainConflict, AlgorithmNodeTrackClosureConflict):
+    def __init__(
+        self,
+        conflict_type: ConflictType,
+        time_window: TimeWindow,
+        node_id: int,
+        node_track_id: int,
+        node_track_closure: AlgorithmNodeTrackClosure,
+        affected_train_path_node: AlgorithmTrainPathNodeReference,
+    ):
+        super().__init__(
+            conflict_type=conflict_type,
+            time_window=time_window,
+            node_id=node_id,
+            node_track_id=node_track_id,
+            node_track_closure=node_track_closure,
+            affected_train_path_node=affected_train_path_node,
+        )
+
+
+class _AlgorithmOneTrainSectionTrackClosureConflict(AlgorithmOneTrainConflict, AlgorithmSectionTrackClosureConflict):
+    def __init__(
+        self,
+        conflict_type: ConflictType,
+        time_window: TimeWindow,
+        section_track_id: int,
+        section_track_closure: AlgorithmSectionTrackClosure,
+        affected_train_path_node: AlgorithmTrainPathNodeReference,
+    ):
+        super().__init__(
+            conflict_type=conflict_type,
+            time_window=time_window,
+            section_track_id=section_track_id,
+            section_track_closure=section_track_closure,
+            affected_train_path_node=affected_train_path_node,
+        )
+
+
 AlgorithmConflict = Union[
-    AlgorithmTwoTrainsConflict, AlgorithmOneTrainConflict, AlgorithmMultipleTrainsConflict, AlgorithmSectionTrackConflict, AlgorithmNodeConflict
+    AlgorithmTwoTrainsConflict,
+    AlgorithmOneTrainConflict,
+    AlgorithmMultipleTrainsConflict,
+    AlgorithmSectionTrackConflict,
+    AlgorithmNodeConflict,
+    AlgorithmNodeTrackClosureConflict,
+    AlgorithmSectionTrackClosureConflict,
 ]
 
 

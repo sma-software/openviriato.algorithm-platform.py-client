@@ -18,6 +18,8 @@ from py_client.aidm.aidm_conflict import (
     _AlgorithmOneTrainNodeConflict,
     _AlgorithmTwoTrainsNodeConflict,
     _AlgorithmMultipleTrainsNodeConflict,
+    _AlgorithmOneTrainNodeTrackClosureConflict,
+    _AlgorithmOneTrainSectionTrackClosureConflict,
 )
 from datetime import datetime, timedelta
 import isodate
@@ -253,6 +255,8 @@ class ConflictTypeMappingLookup:
         self.__lookup[ConflictType.PlatformLength] = _AlgorithmOneTrainNodeConflict
         self.__lookup[ConflictType.LevelTrackCrossingTime] = _AlgorithmTwoTrainsNodeConflict
         self.__lookup[ConflictType.ForbiddenStationTrack] = _AlgorithmOneTrainNodeConflict
+        self.__lookup[ConflictType.NodeTrackClosure] = _AlgorithmOneTrainNodeTrackClosureConflict
+        self.__lookup[ConflictType.SectionTrackClosure] = _AlgorithmOneTrainSectionTrackClosureConflict
 
     def get_conflict_type_mapping(self, enum_conflict_type: ConflictType) -> Type[AlgorithmConflict]:
         return self.__lookup[enum_conflict_type]

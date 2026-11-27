@@ -301,3 +301,45 @@ class AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation(A
     @property
     def events_delayed_by_simulation(self) -> List[AlgorithmTrainSimulationEventDelayedBySimulation]:
         return self.__events_delayed_by_simulation
+
+
+class AlgorithmTrainSimulationForecastArguments:
+    __algorithm_train_ids: List[int]
+    __to_time: Optional[datetime]
+    __perimeter_restricted_to_node_ids: List[int]
+    __ignore_timetable_conflicts: Optional[bool]
+    __deactivate_deadlock_prevention: Optional[bool]
+
+    def __init__(
+        self,
+        algorithm_train_ids: List[int],
+        to_time: Optional[datetime],
+        perimeter_restricted_to_node_ids: List[int],
+        ignore_timetable_conflicts: Optional[bool],
+        deactivate_deadlock_prevention: Optional[bool],
+    ):
+        self.__algorithm_train_ids = algorithm_train_ids
+        self.__to_time = to_time
+        self.__perimeter_restricted_to_node_ids = perimeter_restricted_to_node_ids
+        self.__ignore_timetable_conflicts = ignore_timetable_conflicts
+        self.__deactivate_deadlock_prevention = deactivate_deadlock_prevention
+
+    @property
+    def algorithm_train_ids(self) -> List[int]:
+        return self.__algorithm_train_ids
+
+    @property
+    def to_time(self) -> Optional[datetime]:
+        return self.__to_time
+
+    @property
+    def perimeter_restricted_to_node_ids(self) -> List[int]:
+        return self.__perimeter_restricted_to_node_ids
+
+    @property
+    def ignore_timetable_conflicts(self) -> Optional[bool]:
+        return self.__ignore_timetable_conflicts
+
+    @property
+    def deactivate_deadlock_prevention(self) -> Optional[bool]:
+        return self.__deactivate_deadlock_prevention

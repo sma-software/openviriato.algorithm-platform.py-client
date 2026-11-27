@@ -51,6 +51,7 @@ from py_client.aidm import (
     UserOutputSettings,
     ResetSummary,
     AlgorithmTrainSimulationCreationArguments,
+    AlgorithmTrainSimulationForecastArguments,
     AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation,
 )
 from py_client.aidm.aidm_conflict import AlgorithmConflict
@@ -664,6 +665,14 @@ class AlgorithmInterface:
     def create_train_simulation(self, algorithm_train_simulation_creation_arguments: AlgorithmTrainSimulationCreationArguments) -> None:
         url_to_resource = "services/trains/simulations"
         self.__communication_layer.do_put_request(url_to_resource, to_json_converter.convert_any_object(algorithm_train_simulation_creation_arguments))
+
+    def start_train_simulation_forecast(self, algorithm_train_simulation_forecast_arguments: AlgorithmTrainSimulationForecastArguments) -> None:
+        url_to_resource = "services/trains/simulations/forecast"
+        self.__communication_layer.do_put_request(url_to_resource, to_json_converter.convert_any_object(algorithm_train_simulation_forecast_arguments))
+
+    def end_train_simulation_forecast(self) -> None:
+        url_to_resource = "services/trains/simulations/forecast"
+        self.__communication_layer.do_delete_request(url_to_resource)
 
     def reset_trains(self) -> ResetSummary:
         url_to_resource = "services/trains:reset"

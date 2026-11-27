@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import unique, Enum
 from typing import Optional
 
@@ -64,14 +64,14 @@ class TableDurationCell(_TableCell):
 
 
 class TableLocalDateTimeCell(_TableCell):
-    __value: Optional[timedelta]
+    __value: Optional[datetime]
 
-    def __init__(self, column_key: str, value: Optional[timedelta]):
+    def __init__(self, column_key: str, value: Optional[datetime]):
         super().__init__(column_key)
         self.__value = value
 
     @property
-    def value(self) -> Optional[timedelta]:
+    def value(self) -> Optional[datetime]:
         return self.__value
 
 

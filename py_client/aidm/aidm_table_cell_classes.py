@@ -39,6 +39,18 @@ class TableIntegerCell(_TableCell):
         return self.__value
 
 
+class TableDoubleCell(_TableCell):
+    __value: Optional[float]
+
+    def __init__(self, column_key: str, value: Optional[float]):
+        super().__init__(column_key)
+        self.__value = value
+
+    @property
+    def value(self) -> Optional[float]:
+        return self.__value
+
+
 class TableDurationCell(_TableCell):
     __value: Optional[timedelta]
 
@@ -92,6 +104,7 @@ class TableCellDataType(Enum):
     algorithm_node = "algorithmNode"
     algorithm_train = "algorithmTrain"
     algorithm_train_number = "algorithmTrainNumber"
+    double = "double"
     duration = "duration"
     integer = "integer"
     local_date_time = "localDateTime"

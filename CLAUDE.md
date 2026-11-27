@@ -35,6 +35,39 @@ Black with line length 160:
 
 Line length is defined in `jenkins/release_build_classes.py` as `FORMATTING_LINE_LENGTH = 160`.
 
+## Regenerating the walkthroughs
+
+`walkthroughs/*/dist/*.md` is **generated** — never edit it by hand. Each walkthrough is written in
+`walkthroughs/<name>/md_source/<name>.src.md`, which references the real Python sources under
+`walkthroughs/<name>/py/` (and `py_client/` itself) instead of copying them. The generator resolves
+those references into code listings and deep links:
+
+```
+"C:/Workspace/PyClient/.venv/Scripts/python.exe" jenkins/resolve_code_references_in_markdown.py -r . -o walkthroughs
+```
+
+`-r` is the relative path to the py_client repository root, `-o` the markdown output root. Run it
+from the repository root; it processes every `*.src.md` found under `walkthroughs/` and also rewrites
+each `walkthroughs/<name>/README.md`. The `SyntaxWarning: invalid escape sequence` messages it prints
+are pre-existing and harmless.
+
+The markers used in a `.src.md` are:
+
+| Marker | Produces |
+| --- | --- |
+| `@Import(<path from repo root>,<reference name>,<caption>)` | a fenced code block plus a caption linking to the source lines |
+| `@ImportInlineShort(<path>,<method name>)` | an inline link labelled `method_name(...)` |
+| `@ImportInlineLong(<path>,<method name>)` | an inline link showing the full signature |
+| `@py_client_root`, `@py_source`, `@config`, `@images`, `@walkthroughs` | relative paths from the `dist` directory |
+
+A code block is pulled from the Python file by a comment marker `# @<reference name>[<start>:<end>]`
+placed directly above the block; the slice is applied to the block's lines.
+
+**Every change to a line number in `py_client/algorithm_interface/algorithm_interface.py` (or any
+other referenced file) makes the generated walkthroughs stale**, because the deep links carry
+`#L<start>-L<end>`. So whenever a commit inserts or removes lines in a referenced file, regenerate
+and commit `walkthroughs/*/dist/*.md` as well.
+
 ## Updating dependencies
 
 "Update the dependencies" always means **every pin in the whole workspace**, both repos, without asking first:

@@ -145,3 +145,102 @@ The type dispatch uses `convert_to_snake_case(ClassName)` substring-matching aga
    ```
    grep -r "OldTypeName" py_client/
    ```
+
+---
+
+## The C# API documentation (`../ApiDocWithTool/_site`)
+
+The authoritative description of the Algorithm Platform API is a docfx site at
+`C:/Workspace/PyClient/ApiDocWithTool/_site`. It documents the **C# client**; the py_client is the
+Python port of the same API, so every type and method there has to be translated, never copied.
+
+### Where to look
+
+| Question | File |
+| --- | --- |
+| Which methods exist, with signatures and doc comments | `api/SMA.AlgorithmPlatform.AlgorithmInterface.IAlgorithmInterface.html` |
+| Which AIDM types exist, with their properties | `api/SMA.AlgorithmPlatform.AlgorithmInterface.AIDM.<Type>.html` (interfaces `I…`) and `api/SMA.AlgorithmPlatform.CSharpClient.AIDM.<Type>.html` (concrete request types) |
+| **URL + JSON wire format** — what py_client actually needs | `articles/Rest/REST_Interface.html` (endpoint ↔ method table) and `articles/Rest/REST_Examples.html` (request/response bodies) |
+| MoD endpoints (not in `REST_Interface.html`) | `articles/WorkingWithAlgoPlatform/AlgoPlatform_and_MoD.html` |
+| Conflict class hierarchy and which `ConflictType` maps to which dimensions | `articles/DataModel/Conflicts.html` |
+| Train simulation incl. forecast | `articles/WorkingWithAlgoPlatform/Train_Simulation.html` |
+
+The C# interface page lists methods the REST interface page does not (MoD, `PersistTables`). When a
+method has no documented endpoint anywhere, ask instead of guessing the URL.
+
+### Reading the HTML
+
+`python` is not available here; strip the markup with `perl` and keep the text:
+
+```
+perl -0777 -pe 's/<[^>]+>/|/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/&/g; s/&quot;/"/g; s/&nbsp;/ /g' <file>.html | tr '|' '\n' | grep -v '^\s*$'
+```
+
+For the API pages use `s/<[^>]+>//g` (no `|`) instead — docfx puts each declaration on one line, so
+method signatures survive intact. The method list of `IAlgorithmInterface` is every line matching
+`^  [A-Z][A-Za-z0-9]*\(` after the line `Methods`. Property declarations are the lines ending in
+`{ get; }`; enum members the lines `Name = <int>`.
+
+### Translating C# to Python
+
+| C# | Python |
+| --- | --- |
+| `IFooBar` (interface) / `FooBar` (concrete) | one class `FooBar` |
+| abstract base with no instances of its own | `_FooBar` (leading underscore), registered in `PolymorphicClassesProcessor.types_to_process` |
+| `long`, `int` | `int` |
+| `Duration` | `timedelta` |
+| `LocalDateTime` | `datetime` |
+| `IImmutableList<T>` | `List[T]` |
+| `T?` / `Nullable<T>` | `Optional[T]` |
+| `FooID` | `foo_id` |
+| enum member `FooBar = 3` | `FooBar = "fooBar"` — the **JSON string**, not the C# integer. Take the exact casing from a REST example; the doc's integers are irrelevant to the wire format. |
+| optional C# parameter (`Duration? x = null`) | still a required Python parameter — see the global rule against default values |
+
+Attribute storage follows the existing files: `__name`-mangled private attributes with a type
+annotation at class level (`get_type_hints` + name mangling is what
+`GeneralAidmObjectProcessor` relies on) and a read-only `@property` per attribute.
+
+### Delta found on 2026-11-27 (doc vs. py_client, VPLAT-14419)
+
+Recorded so the next comparison starts from here rather than from scratch. Everything below except
+MoD was ported on that day.
+
+- **Train simulation forecast** (ported) — `start_train_simulation_forecast`
+  (`PUT /services/trains/simulations/forecast`) and `end_train_simulation_forecast` (`DELETE` on the
+  same URL), with `AlgorithmTrainSimulationForecastArguments`. The realize/postpone/replace-by-stop
+  and the four `update-*-track` event methods return
+  `AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation`, i.e. the response
+  gained an `eventsDelayedBySimulation` array (`eventId`, `addedForecastDelay`, `delayReason`,
+  `conflictType`, `originalEventId`). `get_next_train_simulation_event` still returns the plain
+  forecast. Because that array is a required constructor argument, these seven methods need a
+  server that already sends it; Viriato 8.57.39 does not.
+- **Conflicts** (ported) — `ConflictType.NodeTrackClosure` / `.SectionTrackClosure`, the possession
+  dimension (`_AlgorithmPossessionConflict`, `AlgorithmNodeTrackClosureConflict`,
+  `AlgorithmSectionTrackClosureConflict`, `AlgorithmNodeTrackConflict`) and the two instantiable
+  `_AlgorithmOneTrain*ClosureConflict` classes registered in `ConflictTypeMappingLookup`.
+- **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
+  `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
+  `datetime`.
+- **`persist_tables(file_name)`** (ported) — the C# interface documents `PersistTables(string)` but
+  no REST endpoint anywhere. `POST /user-outputs/tables:persist` with `{"fileName": …}` was chosen
+  by the user by analogy to `services/trains:persist`; confirm it against a real server.
+- **Microscopy on Demand — deliberately not ported.** `GetMicroscopicRoutesForNode`,
+  `GetMicroscopicRoutesForTrain`, `UpdateMicroscopicRoutesOnTrain`, `CalculateTrainOccupations` and
+  their ~15 AIDM types stay out of the py_client (decision of 2026-11-27). Do not add them unless
+  asked. Their endpoints (`/services/mod/…`) are moreover documented inconsistently: the overview
+  table and the example section of `AlgoPlatform_and_MoD.html` disagree on both
+  `:calculate-train-occupations` and `:update-microscopic-routes`.
+
+### Checking the delta again later
+
+Comparing by hand does not scale; generate both sides and diff:
+
+1. method names from the interface page (see above) against
+   `grep -E '^\s{4}def ' py_client/algorithm_interface/algorithm_interface.py`;
+2. type names from `ls api/*.AIDM.*.html` (strip the `I` prefix) against `grep -r` in `py_client/aidm/`;
+3. per-type properties from the `{ get; }` lines against the class-level annotations.
+
+py_client carries a few methods the C# interface does not (`get_directed_section_tracks`,
+`get_neighbor_nodes`, `get_headway_time_for_train_path_nodes*`,
+`get_assignable_station_tracks_on_train_path_node`, `get_enum_algorithm_parameter`). These are
+Python-only or legacy and are **not** a sign that the doc is out of date.

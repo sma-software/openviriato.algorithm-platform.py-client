@@ -198,8 +198,19 @@ Python port of the same API, so every type and method there has to be translated
 | Conflict class hierarchy and which `ConflictType` maps to which dimensions | `articles/DataModel/Conflicts.html` |
 | Train simulation incl. forecast | `articles/WorkingWithAlgoPlatform/Train_Simulation.html` |
 
-The C# interface page lists methods the REST interface page does not (MoD, `PersistTables`). When a
-method has no documented endpoint anywhere, ask instead of guessing the URL.
+The C# interface page lists methods the endpoint table of `REST_Interface.html` does not (MoD,
+`PersistTables`). **That table is not the only endpoint source.** `REST_Examples.html` documents
+calls it omits — `PUT /user-outputs/tables:persist` appears there and nowhere else. So before
+concluding that a method has no documented endpoint, grep the whole `_site` for the method name and
+for a plausible URL fragment:
+
+```
+grep -rli "tables:persist" .
+```
+
+Only when that search comes up empty, ask instead of guessing the URL. **Never fall back to the
+py_client's own implementation as the source of a URL, an HTTP verb or a body key** — it is the
+thing being checked, so using it as the reference turns a client bug into a confirmed fact.
 
 ### Reading the HTML
 
@@ -229,6 +240,11 @@ method signatures survive intact. The method list of `IAlgorithmInterface` is ev
 | enum member `FooBar = 3` | `FooBar = "fooBar"` — the **JSON string**, not the C# integer. Take the exact casing from a REST example; the doc's integers are irrelevant to the wire format. |
 | optional C# parameter (`Duration? x = null`) | still a required Python parameter — see the global rule against default values |
 
+**Body key names are copied verbatim from `REST_Examples.html`, never derived from the C#
+parameter name.** The C# signature says `fileName`, the wire format is `filename` — the conversion
+from snake_case to camelCase that `py_client` applies elsewhere does not hold for every key, so a
+key that was never read off a REST example is a guess.
+
 Attribute storage follows the existing files: `__name`-mangled private attributes with a type
 annotation at class level (`get_type_hints` + name mangling is what
 `GeneralAidmObjectProcessor` relies on) and a read-only `@property` per attribute.
@@ -255,9 +271,13 @@ MoD was ported on that day.
 - **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
   `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
   `datetime`.
-- **`persist_tables(file_name)`** (ported) — the C# interface documents `PersistTables(string)` but
-  no REST endpoint anywhere. `POST /user-outputs/tables:persist` with `{"fileName": …}` was chosen
-  by the user by analogy to `services/trains:persist`; confirm it against a real server.
+- **`persist_tables(file_name)`** (ported, but the wire format in `algorithm_interface.py` is still
+  wrong) — `REST_Examples.html` documents `PUT /user-outputs/tables:persist` with the body
+  `{"filename": …}`: lower-case `n`, unlike every other body key in this API. The earlier note here
+  claiming that no endpoint was documented anywhere was false — it was simply not in
+  `REST_Interface.html` — and it produced `POST` with `{"fileName": …}` in the py_client. The call
+  json of the end to end test was repaired by hand to `PUT` / `filename` on 2026-12-01; the
+  py_client method still sends `POST` with `fileName` and has to be corrected.
 - **Microscopy on Demand — deliberately not ported.** `GetMicroscopicRoutesForNode`,
   `GetMicroscopicRoutesForTrain`, `UpdateMicroscopicRoutesOnTrain`, `CalculateTrainOccupations` and
   their ~15 AIDM types stay out of the py_client (decision of 2026-11-27). Do not add them unless

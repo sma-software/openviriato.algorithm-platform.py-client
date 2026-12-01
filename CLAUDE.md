@@ -268,10 +268,11 @@ MoD was ported on that day.
 - **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
   `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
   `datetime`.
-- **`persist_tables(file_name)`** (ported) — `REST_Examples.html` documents
-  `PUT /user-outputs/tables:persist` with the body `{"filename": …}`: lower-case `n`, unlike every
-  other body key in this API. An earlier note here claimed that no endpoint was documented anywhere
-  — it was simply absent from `REST_Interface.html` — which produced `POST` with `{"fileName": …}`
+- **`persist_tables(file_name)`** (ported) — `PUT /user-outputs/tables:persist` with the body key
+  `fileName`. The endpoint is missing from `REST_Interface.html` and only documented in
+  `REST_Examples.html`, whose example spells the key `filename`; that spelling reaches the same
+  property because the server matches case-insensitively, but the declared key is `fileName`.
+  An earlier note here claimed that no endpoint was documented anywhere, which produced `POST`
   in the py_client; corrected on 2026-12-01 and confirmed against a running Viriato 8.61.30.
 - **Microscopy on Demand — deliberately not ported.** `GetMicroscopicRoutesForNode`,
   `GetMicroscopicRoutesForTrain`, `UpdateMicroscopicRoutesOnTrain`, `CalculateTrainOccupations` and

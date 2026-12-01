@@ -70,7 +70,7 @@ and commit `walkthroughs/*/dist/*.md` as well.
 
 ## Updating dependencies
 
-"Update the dependencies" always means **every pin in the whole workspace**, both repos, without asking first:
+"Update the dependencies" always means **every pin in this repository**, without asking first:
 
 | File | What it pins |
 | --- | --- |
@@ -78,8 +78,6 @@ and commit `walkthroughs/*/dist/*.md` as well.
 | `py_client/py_client_unit_tests_requirements.txt` | test and formatting dependencies |
 | `jenkins/release_build_requirements.txt` | Jenkins build environment |
 | `jenkins/release_build_classes.py` | `wheel~=…` inside `COMMAND_INSTALL_WHEEL_PACKAGE_FOR_PYTHON_ENVIRONMENT_RELEASE_PACKING` |
-| `../algorithmplatform.pyclient.endtoendtesttool/end_to_end_tests_tool/end_to_end_test_tool_requirements.txt` | end-to-end test tool |
-| `../algorithmplatform.pyclient.endtoendtesttool/end_to_end_tests_tool/end_to_end_test_tool_unit_tests_requirements.txt` | unit tests of the end-to-end test tool |
 
 Procedure:
 
@@ -173,8 +171,7 @@ The type dispatch uses `convert_to_snake_case(ClassName)` substring-matching aga
 5. Update `algorithm_interface.py` parameter/return type annotations
 6. Update `_algorithm_interface_helpers.py` if routing edge query helpers are involved
 7. Update the corresponding unit tests in `conversion_test/` and `algorithm_interface_test/`
-8. Update py_calls JSON files in the end-to-end test tool (see that project's CLAUDE.md)
-9. Run a project-wide grep for the old type name to catch stragglers:
+8. Run a project-wide grep for the old type name to catch stragglers:
    ```
    grep -r "OldTypeName" py_client/
    ```

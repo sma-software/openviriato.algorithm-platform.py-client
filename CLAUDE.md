@@ -267,7 +267,7 @@ MoD was ported on that day.
   dimension (`_AlgorithmPossessionConflict`, `AlgorithmNodeTrackClosureConflict`,
   `AlgorithmSectionTrackClosureConflict`, `AlgorithmNodeTrackConflict`) and the two instantiable
   `_AlgorithmOneTrain*ClosureConflict` classes registered in `ConflictTypeMappingLookup`.
-- **Running time calculation** (ported) — `CalculateRunningTimes` takes an `IImmutableList<long> trainIDs`, not a single ID: `calculate_running_times(train_ids)` is a `GET` on `services/trains:calculate-running-times` with the body `{"trainIds": [...]}`, and `RunningTimeCalculationResult.update_times_trains` is a list. Found on 2026-11-27 while adapting the end to end test tool, after the rest of this delta had been ported.
+- **Running time calculation** (ported) — `CalculateRunningTimes` takes an `IImmutableList<long> trainIDs`, not a single ID: `calculate_running_times(train_ids)` is a `GET` on `services/trains:calculate-running-times` with the body `{"trainIds": [...]}`, and `RunningTimeCalculationResult.update_times_trains` is a list. Found on 2026-11-27, after the rest of this delta had been ported.
 - **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
   `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
   `datetime`.
@@ -275,7 +275,7 @@ MoD was ported on that day.
   `PUT /user-outputs/tables:persist` with the body `{"filename": …}`: lower-case `n`, unlike every
   other body key in this API. An earlier note here claimed that no endpoint was documented anywhere
   — it was simply absent from `REST_Interface.html` — which produced `POST` with `{"fileName": …}`
-  both in the py_client and in the end to end call json; both were corrected on 2026-12-01.
+  in the py_client; corrected on 2026-12-01 and confirmed against a running Viriato 8.61.30.
 - **Microscopy on Demand — deliberately not ported.** `GetMicroscopicRoutesForNode`,
   `GetMicroscopicRoutesForTrain`, `UpdateMicroscopicRoutesOnTrain`, `CalculateTrainOccupations` and
   their ~15 AIDM types stay out of the py_client (decision of 2026-11-27). Do not add them unless

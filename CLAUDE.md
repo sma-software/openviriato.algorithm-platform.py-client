@@ -271,13 +271,11 @@ MoD was ported on that day.
 - **Tables** (ported) — `TableDoubleCell` with `TableCellDataType.double`,
   `TableAlgorithmTrainNumberCell`, and `TableLocalDateTimeCell.value` corrected from `timedelta` to
   `datetime`.
-- **`persist_tables(file_name)`** (ported, but the wire format in `algorithm_interface.py` is still
-  wrong) — `REST_Examples.html` documents `PUT /user-outputs/tables:persist` with the body
-  `{"filename": …}`: lower-case `n`, unlike every other body key in this API. The earlier note here
-  claiming that no endpoint was documented anywhere was false — it was simply not in
-  `REST_Interface.html` — and it produced `POST` with `{"fileName": …}` in the py_client. The call
-  json of the end to end test was repaired by hand to `PUT` / `filename` on 2026-12-01; the
-  py_client method still sends `POST` with `fileName` and has to be corrected.
+- **`persist_tables(file_name)`** (ported) — `REST_Examples.html` documents
+  `PUT /user-outputs/tables:persist` with the body `{"filename": …}`: lower-case `n`, unlike every
+  other body key in this API. An earlier note here claimed that no endpoint was documented anywhere
+  — it was simply absent from `REST_Interface.html` — which produced `POST` with `{"fileName": …}`
+  both in the py_client and in the end to end call json; both were corrected on 2026-12-01.
 - **Microscopy on Demand — deliberately not ported.** `GetMicroscopicRoutesForNode`,
   `GetMicroscopicRoutesForTrain`, `UpdateMicroscopicRoutesOnTrain`, `CalculateTrainOccupations` and
   their ~15 AIDM types stay out of the py_client (decision of 2026-11-27). Do not add them unless

@@ -780,8 +780,8 @@ class AlgorithmInterface:
 
     def persist_tables(self, file_name: str) -> None:
         url_to_resource = "user-outputs/tables:persist"
-        request_body = dict(fileName=file_name)
-        self.__communication_layer.do_post_request(url_to_resource, request_body)
+        request_body = dict(filename=file_name)
+        self.__communication_layer.do_put_request(url_to_resource, request_body)
 
     def update_node_track_of_next_event(self, node_track_id: int) -> AlgorithmTrainSimulationRealizationForecastWithEventsDelayedBySimulation:
         url_to_resource = "services/trains/simulations/events/next:update-node-track"

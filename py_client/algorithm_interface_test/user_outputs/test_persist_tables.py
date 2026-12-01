@@ -8,7 +8,7 @@ from py_client.algorithm_interface_test.test_helper.SessionMockTestBase import g
 
 class TestPersistTables(unittest.TestCase):
     class PersistTablesTestMockSession(SessionMockTestBase):
-        def post(self, request, json):
+        def put(self, request, json):
             self.__last_body = json
             self.__last_request = request
 
@@ -26,7 +26,7 @@ class TestPersistTables(unittest.TestCase):
 
         session_obj = self.interface_to_viriato._AlgorithmInterface__communication_layer.currentSession
         self.assertEqual(session_obj._PersistTablesTestMockSession__last_request, get_api_url() + "/user-outputs/tables:persist")
-        self.assertDictEqual(session_obj._PersistTablesTestMockSession__last_body, dict(fileName=file_name))
+        self.assertDictEqual(session_obj._PersistTablesTestMockSession__last_body, dict(filename=file_name))
 
     @mock.patch("requests.Session", side_effect=PersistTablesTestMockSession)
     def test_persist_tables_response(self, mocked_get_obj):

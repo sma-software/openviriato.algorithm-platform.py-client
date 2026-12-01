@@ -14,10 +14,10 @@ def _convert_to_camel_case(snake_case_key: str):
 def _translate_id(any_key: str) -> str:
     if any_key.endswith("ID"):
         leading_underscore_if_needed = "_" if (any_key.__len__() > 2) else ""
-        return any_key.rstrip("ID") + leading_underscore_if_needed + "id"
+        return any_key[: -len("ID")] + leading_underscore_if_needed + "id"
     if any_key.endswith("IDs"):
         leading_underscore_if_needed = "_" if (any_key.__len__() > 3) else ""
-        return any_key.rstrip("IDs") + leading_underscore_if_needed + "ids"
+        return any_key[: -len("IDs")] + leading_underscore_if_needed + "ids"
     else:
         return any_key
 

@@ -92,6 +92,15 @@ class TestAllConverterHelpers(unittest.TestCase):
         self.assertIsInstance(converted_dict, dict)
         self.assertDictEqual(converted_dict, expected_dict)
 
+    def test_convert_to_snake_case_key_keeps_a_plural_before_the_id_suffix(self):
+        test_dict = dict(trainID=1, trainIDs=2, trainsIDs=3)
+
+        converted_dict = converter_helpers.convert_keys_to_snake_case(test_dict)
+
+        expected_dict = dict(train_id=1, train_ids=2, trains_ids=3)
+
+        self.assertDictEqual(converted_dict, expected_dict)
+
     def test_is_optional(self):
         self.assertTrue(converter_helpers.is_optional(Optional[str]))
         self.assertFalse(converter_helpers.is_optional(str))

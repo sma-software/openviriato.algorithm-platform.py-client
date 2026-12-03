@@ -1,6 +1,6 @@
-![#openviriato logo](openviriato_400px.png)
+![#sma logo](sma-logo_black_claim.svg)
 
-# openviriato.algorithm-platform.py-client
+# labs.algorithm-platform.py-client
 
 To use our py_client described below you will need to obtain a license of the [commercial software Viriato and its Algorithm Platform](https://sma-partner.com/en/software) module from SMA.
 
